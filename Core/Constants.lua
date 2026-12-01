@@ -4,7 +4,7 @@ if type(ns) ~= "table" then
 end
 
 local Constants = {
-  VERSION = "v1.1.5",
+  VERSION = "v1.1.6",
   -- Player-visible name; the folder, saved variables and globals keep
   -- "MouseOverTooltip" so existing settings carry over.
   TITLE = "Mouseover Tooltip",
