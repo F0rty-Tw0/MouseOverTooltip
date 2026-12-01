@@ -32,6 +32,7 @@ local waiting = false
 local failedGuid
 local timerQueued = false
 local lastNotify = -math.huge
+local requestSeq = 0
 
 function InspectCache.Configure(options)
   deps = options or {}
@@ -186,8 +187,10 @@ local function onEvent(_, _event, guid)
   end
 end
 
-local function onTimeout()
-  if waiting and _G.GetTime() - lastNotify >= TIMEOUT then
+-- Timers from earlier requests carry an older sequence and are ignored; the
+-- timer clock can lag GetTime, so elapsed time can't tell them apart.
+local function onTimeout(seq)
+  if waiting and seq == requestSeq then
     local guid = inflightGuid
     finish()
     failedGuid = guid
@@ -195,10 +198,15 @@ local function onTimeout()
   end
 end
 
+local function inCombatSkip()
+  return deps.skipInCombat and deps.skipInCombat() and _G.InCombatLockdown()
+end
+
+-- Combat may have started since the hover was queued.
 local function sendQueued()
   local unit, guid = queuedUnit, queuedGuid
   queuedUnit, queuedGuid = nil, nil
-  if not (unitStillMatches(unit, guid) and _G.CanInspect(unit)) then
+  if inCombatSkip() or not (unitStillMatches(unit, guid) and _G.CanInspect(unit)) then
     notifyReady(guid)
     return
   end
@@ -209,9 +217,13 @@ local function sendQueued()
   inflightUnit, inflightGuid = unit, guid
   waiting = true
   lastNotify = _G.GetTime()
+  requestSeq = requestSeq + 1
+  local seq = requestSeq
   frame:RegisterEvent("INSPECT_READY")
   _G.NotifyInspect(unit)
-  _G.C_Timer.After(TIMEOUT, onTimeout)
+  _G.C_Timer.After(TIMEOUT, function()
+    onTimeout(seq)
+  end)
 end
 
 local function onTimer()
@@ -229,10 +241,6 @@ schedule = function()
     timerQueued = true
     _G.C_Timer.After(waiting and THROTTLE or wait, onTimer)
   end
-end
-
-local function inCombatSkip()
-  return deps.skipInCombat and deps.skipInCombat() and _G.InCombatLockdown()
 end
 
 -- Hovering yourself never reaches the queue: Get reads you live.
