@@ -6,6 +6,8 @@ All releases: **1.1.x (current)** · [1.0.x](archive/changelog/1.0.md) · [0.1.x
 
 ## [Unreleased]
 
+- Fixed: hovering yourself now shows your item level and spec right away, and shows changed gear or spec the next time you hover yourself.
+
 ## [1.1.5] - 2026-11-21
 
 - Fixed: possible Lua errors in combat when a player's item level and spec finished loading mid-fight. In combat, they now show the next time you hover that player.
