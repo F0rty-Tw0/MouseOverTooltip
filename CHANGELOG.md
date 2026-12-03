@@ -6,6 +6,8 @@ All releases: **1.1.x (current)** · [1.0.x](archive/changelog/1.0.md) · [0.1.x
 
 ## [Unreleased]
 
+## [1.1.7] - 2026-12-03
+
 - Updated for the latest World of Warcraft patch (interface 120105 → 120107).
 
 ## [1.1.6] - 2026-12-01
