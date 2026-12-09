@@ -6,6 +6,8 @@ All releases: **1.1.x (current)** · [1.0.x](archive/changelog/1.0.md) · [0.1.x
 
 ## [Unreleased]
 
+## [1.1.8] - 2026-12-10
+
 - Fixed: a player whose gear hadn't loaded yet could show no item level for up to 5 minutes. Hover another player and back to try again.
 
 ## [1.1.7] - 2026-12-03
