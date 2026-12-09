@@ -27,8 +27,8 @@ local inflightUnit, inflightGuid
 local queuedUnit, queuedGuid
 local queuedAt = 0
 local waiting = false
--- Timed out: not retried until another player is hovered, or every tooltip
--- rebuild would re-request it.
+-- Timed out or came back without an item level: not retried until another
+-- player is hovered, or every tooltip rebuild would re-request it.
 local failedGuid
 local timerQueued = false
 local lastNotify = -math.huge
@@ -167,6 +167,12 @@ local function notifyReady(guid)
   end
 end
 
+-- Gear often isn't loaded yet at INSPECT_READY, so the item level reads 0.
+-- The spec is still cached, but a later hover re-inspects for the item level.
+local function missingItemLevel(entry)
+  return entry.ilvl == nil and wants("wantsItemLevel")
+end
+
 -- Retail PvP ratings arrive with the inspect data (no honor request there):
 -- INSPECT_HONOR_UPDATE fires just before INSPECT_READY.
 local function onEvent(_, _event, guid)
@@ -179,6 +185,9 @@ local function onEvent(_, _event, guid)
     local entry = cache[guid]
     if deps.wantsPvp and deps.wantsPvp() and deps.readPvp then
       entry.pvpRating, entry.pvpBracket = deps.readPvp()
+    end
+    if missingItemLevel(entry) then
+      failedGuid = guid
     end
   end
   finish()
@@ -244,14 +253,19 @@ schedule = function()
 end
 
 -- Hovering yourself never reaches the queue: Get reads you live.
+-- A cached player still missing the item level is inspected again.
 function InspectCache.Request(unit, guid)
-  if guid == nil or Secret.Is(guid) or guid == inflightGuid or guid == queuedGuid or InspectCache.Get(guid) then
+  if guid == nil or Secret.Is(guid) or isSelf(guid) then
     return
   end
-  if guid == failedGuid then
+  if guid == inflightGuid or guid == queuedGuid or guid == failedGuid then
     return
   end
   failedGuid = nil
+  local entry = InspectCache.Get(guid)
+  if entry and not missingItemLevel(entry) then
+    return
+  end
   if inCombatSkip() or not _G.CanInspect(unit) then
     return
   end
