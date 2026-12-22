@@ -56,6 +56,14 @@ local function test_offset_sliders_disable_with_follow_cursor()
   Assert.equal(boxes()["Y"].enabled, false)
 end
 
+-- Runs right after "Tooltip follows cursor" was unchecked above.
+local function test_position_options_disable_with_follow_cursor()
+  for _, label in ipairs({ "Grow to one side", "Grow left instead of right", "Only while holding Ctrl", "Screen corner in combat" }) do
+    Assert.equal(boxes()[label] ~= nil, true, label .. " is shown")
+    Assert.equal(boxes()[label].enabled, false, label)
+  end
+end
+
 local function test_defaults_reenables_children()
   canvas:OnDefault()
   Assert.equal(boxes()["X"].enabled, true)
@@ -77,6 +85,7 @@ return function()
   test_child_rows_indented_under_parent()
   test_mount_children_follow_parent()
   test_offset_sliders_disable_with_follow_cursor()
+  test_position_options_disable_with_follow_cursor()
   test_defaults_reenables_children()
   test_disabled_child_hover_still_shows_hint()
 end

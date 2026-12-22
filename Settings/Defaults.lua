@@ -19,7 +19,7 @@ local FlavorCompat = ns.FlavorCompat or require("MouseOverTooltip.Core.FlavorCom
 -- the shown value.
 
 local OFFSET_HINT = "Moves the tooltip away from the cursor, in pixels. Needs 'Tooltip follows cursor'."
-local OFFSET_LIMIT = 100
+local OFFSET_LIMIT = 200
 local SCALE_HINT = "Size of the tooltip, in percent of normal."
 local INSPECT_NOTE = "; needs an inspect, so it appears a moment later."
 local MOUNT = "hasMountJournal"
@@ -52,6 +52,34 @@ local Defaults = {
       hint = OFFSET_HINT,
       parent = "followCursor",
       sameRow = true,
+    },
+    {
+      key = "growSide",
+      default = false,
+      label = "Grow to one side",
+      hint = "Grows right from the cursor instead of from its center, so long names don't cover it.",
+      parent = "followCursor",
+    },
+    {
+      key = "growLeft",
+      default = false,
+      label = "Grow left instead of right",
+      hint = "Grows to the left of the cursor. Needs 'Grow to one side'.",
+      parent = "followCursor",
+    },
+    {
+      key = "holdToFollow",
+      default = false,
+      label = "Only while holding Ctrl",
+      hint = "Follows the cursor only if Ctrl is held as you hover; otherwise stays in the corner.",
+      parent = "followCursor",
+    },
+    {
+      key = "cornerInCombat",
+      default = false,
+      label = "Screen corner in combat",
+      hint = "Keeps the tooltip in its normal screen corner while you're in combat.",
+      parent = "followCursor",
     },
     {
       key = "tooltipScale",

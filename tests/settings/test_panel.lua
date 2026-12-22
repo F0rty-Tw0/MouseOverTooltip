@@ -90,12 +90,12 @@ local function test_offset_sliders_built_with_one_pixel_steps()
   clickTab("General")
   local byLabel = boxes()
   local x = byLabel["X"]
-  Assert.equal(x.steps, 200)
-  Assert.equal(x.min, -100)
-  Assert.equal(x.max, 100)
+  Assert.equal(x.steps, 400)
+  Assert.equal(x.min, -200)
+  Assert.equal(x.max, 200)
   Assert.equal(x.value, 0)
   Assert.equal(x.formatters[_G.MinimalSliderWithSteppersMixin.Label.Right](12.4), "12")
-  Assert.equal(byLabel["Y"].steps, 200)
+  Assert.equal(byLabel["Y"].steps, 400)
 end
 
 local function test_y_slider_shares_row_right_of_x()

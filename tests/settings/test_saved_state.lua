@@ -51,9 +51,9 @@ local function test_saved_offset_kept()
 end
 
 local function test_offset_clamped()
-  Assert.equal(SavedState.Initialize({ cursorOffsetX = 250 }).cursorOffsetX, 100)
-  Assert.equal(SavedState.Initialize({ cursorOffsetX = -250 }).cursorOffsetX, -100)
-  Assert.equal(SavedState.Initialize({ cursorOffsetX = math.huge }).cursorOffsetX, 100)
+  Assert.equal(SavedState.Initialize({ cursorOffsetX = 250 }).cursorOffsetX, 200)
+  Assert.equal(SavedState.Initialize({ cursorOffsetX = -250 }).cursorOffsetX, -200)
+  Assert.equal(SavedState.Initialize({ cursorOffsetX = math.huge }).cursorOffsetX, 200)
 end
 
 local function test_offset_rounded()
