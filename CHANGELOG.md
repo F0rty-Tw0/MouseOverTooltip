@@ -6,6 +6,11 @@ All releases: **1.1.x (current)** · [1.0.x](archive/changelog/1.0.md) · [0.1.x
 
 ## [Unreleased]
 
+- New option "Grow to one side": the tooltip grows right from your cursor instead of from its center, so long names don't cover the cursor. Turn on "Grow left instead of right" to flip it; growing left can be less exact in some fights, where the game hides the tooltip's size.
+- New option "Screen corner in combat": the tooltip follows your cursor as usual, but stays in its normal screen spot while you fight.
+- New option "Only while holding Ctrl": the tooltip stays in its normal screen spot unless you hold Ctrl as you hover.
+- The X and Y offset sliders now go up to 200 pixels instead of 100.
+
 ## [1.1.8] - 2026-12-10
 
 - Fixed: a player whose gear hadn't loaded yet could show no item level for up to 5 minutes. Hover another player and back to try again.
