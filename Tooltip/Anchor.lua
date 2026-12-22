@@ -33,14 +33,14 @@ local function dropIfStale()
 end
 
 -- ANCHOR_CURSOR (bottom-center on the cursor) ignores offsets. ANCHOR_CURSOR_RIGHT
--- puts the bottom-left there, so shifting x by half the width keeps 0 = centered.
--- nil when the width is a secret value.
-local function centeredOffsetX(tooltip)
+-- puts the bottom-left there, so shifting x by half the width keeps 0 = centered
+-- and by the full width makes the tooltip grow left. nil when the width is secret.
+local function shiftedOffsetX(tooltip)
   local width = tooltip:GetWidth()
   if Secret.Is(width) then
     return nil
   end
-  return settings.cursorOffsetX - width / 2
+  return settings.cursorOffsetX - (settings.growSide and width or width / 2)
 end
 
 -- Width changes as lines are added; fires on resize only, not per frame.
@@ -51,7 +51,7 @@ local function onSizeChanged(tooltip)
   if not offsetActive or tooltip:GetOwner() ~= offsetOwner or tooltip:GetAnchorType() ~= OFFSET_ANCHOR then
     return
   end
-  local x = centeredOffsetX(tooltip)
+  local x = shiftedOffsetX(tooltip)
   if x then
     tooltip:SetAnchorType(OFFSET_ANCHOR, x, settings.cursorOffsetY)
   end
@@ -100,8 +100,19 @@ local function keepsBlizzardAnchor(tooltip, parent)
   return isUnitFrame(parent)
 end
 
+-- Read only when Blizzard sets the default anchor, so no event is needed.
+local function staysInCorner()
+  if settings.holdToFollow and not _G.IsControlKeyDown() then
+    return true
+  end
+  return settings.cornerInCombat and _G.InCombatLockdown()
+end
+
 local function onDefaultAnchor(tooltip, parent)
   if not (settings.followCursor and tooltip == _G.GameTooltip) then
+    return
+  end
+  if staysInCorner() then
     return
   end
   -- Nameplates are forbidden in instances; SetOwner on one throws from addon code.
@@ -111,7 +122,14 @@ local function onDefaultAnchor(tooltip, parent)
   if keepsBlizzardAnchor(tooltip, parent) then
     return
   end
-  local x = (settings.cursorOffsetX ~= 0 or settings.cursorOffsetY ~= 0) and centeredOffsetX(tooltip)
+  -- Growing right pins the bottom-left corner, so the width never matters.
+  if settings.growSide and not settings.growLeft then
+    offsetActive = false
+    tooltip:SetOwner(parent, OFFSET_ANCHOR, settings.cursorOffsetX, settings.cursorOffsetY)
+    return
+  end
+  local shifted = settings.growSide or settings.cursorOffsetX ~= 0 or settings.cursorOffsetY ~= 0
+  local x = shifted and shiftedOffsetX(tooltip)
   if not x then
     tooltip:SetOwner(parent, "ANCHOR_CURSOR")
     return

@@ -332,6 +332,9 @@ function Wow.Install()
   def("IsShiftKeyDown", function()
     return W.shiftDown == true
   end)
+  def("IsControlKeyDown", function()
+    return W.ctrlDown == true
+  end)
   def("GetNumGroupMembers", function()
     return W.groupSize or 0
   end)

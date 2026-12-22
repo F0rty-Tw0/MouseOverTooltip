@@ -9,8 +9,7 @@ local Anchor = require("MouseOverTooltip.Tooltip.Anchor")
 
 local BLIZZARD_ANCHOR, CURSOR_ANCHOR = "ANCHOR_NONE", "ANCHOR_CURSOR"
 
--- Sets the default anchor in combat with the given Blizzard options.
-local function anchorInCombat(parent, keys)
+local function anchorWith(parent, keys, inCombat)
   local db = {
     followCursor = true,
     cursorOffsetX = 0,
@@ -22,10 +21,18 @@ local function anchorInCombat(parent, keys)
     db[key] = value
   end
   Anchor.Install(db)
-  W.inCombat = true
+  W.inCombat = inCombat
   _G.GameTooltip_SetDefaultAnchor(W.tooltip, parent)
   W.inCombat = false
   return W.tooltip.anchor
+end
+
+local function anchorInCombat(parent, keys)
+  return anchorWith(parent, keys, true)
+end
+
+local function anchorOutOfCombat(keys)
+  return anchorWith(_G.UIParent, keys, false)
 end
 
 local function test_stock_world_unit_keeps_blizzard_anchor()
@@ -65,6 +72,25 @@ local function test_both_off_calls_no_unit_api()
   Assert.equal(anchorInCombat(_G.UIParent, {}), CURSOR_ANCHOR)
   Assert.equal(W.calls.UnitExists, nil)
   Assert.equal(W.calls.InCombatLockdown, nil)
+  Assert.equal(W.calls.IsControlKeyDown, nil)
+end
+
+local function test_corner_in_combat_applies_only_in_combat()
+  Assert.equal(anchorInCombat(_G.UIParent, { cornerInCombat = true }), BLIZZARD_ANCHOR)
+  Assert.equal(anchorOutOfCombat({ cornerInCombat = true }), CURSOR_ANCHOR)
+end
+
+local function test_hold_to_follow_needs_ctrl()
+  Assert.equal(anchorOutOfCombat({ holdToFollow = true }), BLIZZARD_ANCHOR)
+  W.ctrlDown = true
+  Assert.equal(anchorOutOfCombat({ holdToFollow = true }), CURSOR_ANCHOR)
+  W.ctrlDown = false
+end
+
+local function test_corner_in_combat_wins_over_held_ctrl()
+  W.ctrlDown = true
+  Assert.equal(anchorInCombat(_G.UIParent, { cornerInCombat = true, holdToFollow = true }), BLIZZARD_ANCHOR)
+  W.ctrlDown = false
 end
 
 return function()
@@ -74,4 +100,7 @@ return function()
   test_action_button_keeps_cursor_anchor()
   test_frames_option_ignores_world_tooltips()
   test_both_off_calls_no_unit_api()
+  test_corner_in_combat_applies_only_in_combat()
+  test_hold_to_follow_needs_ctrl()
+  test_corner_in_combat_wins_over_held_ctrl()
 end

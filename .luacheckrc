@@ -123,6 +123,7 @@ read_globals = {
   "GetTime",
   "GetBuildInfo",
   "InCombatLockdown",
+  "IsControlKeyDown",
   "IsShiftKeyDown",
   "issecretvalue",
   "MDT",
